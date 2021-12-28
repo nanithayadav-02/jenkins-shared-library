@@ -2,7 +2,7 @@ def call(Map config = [:]) {
     pipeline {
         environment {
 
-            REPO_NAME = config.repo
+            REPO_NAME = "${config.repo}"
             AWS_ACCOUNT_ID = config.awsAccount
             AWS_DEFAULT_REGION = config.awsRegion
 
