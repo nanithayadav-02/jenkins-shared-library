@@ -1,4 +1,4 @@
-def call(Map config = [:], Closure body) {
+def call(Map config = [:], def makeStage) {
     pipeline {
 
         agent any
@@ -13,9 +13,11 @@ def call(Map config = [:], Closure body) {
                     echo '=== S1 S1 ==='
                 }
             }
-            stage('S1S1') {
+            stage('S1S2') {
                 steps {
-                    body()
+                    script {
+                        makeStage().call()
+                    }
                 }
             }
         }
