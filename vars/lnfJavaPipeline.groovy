@@ -3,8 +3,8 @@ def call(Map config = [:]) {
         environment {
 
             REPO_NAME = "${config.repo}"
-            AWS_ACCOUNT_ID = config.awsAccount
-            AWS_DEFAULT_REGION = config.awsRegion
+            AWS_ACCOUNT_ID = "${config.awsAccount}"
+            AWS_DEFAULT_REGION = "${config.awsRegion}"
 
             IMAGE_REPO_NAME = "levernfulcrum/${REPO_NAME}"
             REPOSITORY_URL = "https://${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_DEFAULT_REGION}.amazonaws.com"
