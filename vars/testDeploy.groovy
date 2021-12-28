@@ -13,6 +13,11 @@ def call(Map config = [:], Closure body) {
                     echo '=== S1 S1 ==='
                 }
             }
+            stage('S1S1') {
+                steps {
+                    body()
+                }
+            }
         }
     }
 }
