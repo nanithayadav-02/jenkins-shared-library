@@ -1,5 +1,3 @@
-import com.technofacts.lnf.Constants
-
 def call(Map config = [:]) {
     pipeline {
         environment {
@@ -60,7 +58,7 @@ def call(Map config = [:]) {
                     echo '=== Pushing Container Image to DockerHub ==='
                     script {
                         docker.withTool('docker-latest') {
-                            withCredentials([usernamePassword(credentialsId: Constants.DOCKERHUB,
+                            withCredentials([usernamePassword(credentialsId: 'dockerhub',
                                     usernameVariable: 'USERNAME', passwordVariable: 'PASSWORD')]) {
                                 sh "docker login -u ${USERNAME} -p ${PASSWORD} https://index.docker.io/v1/"
                                 sh "docker push ${IMAGE_REPO_NAME}:${BUILD_NUMBER}"
