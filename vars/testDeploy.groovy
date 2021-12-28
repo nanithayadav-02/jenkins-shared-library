@@ -1,6 +1,6 @@
 #!groovy
 
-def call(Map config = [:]) {
+def call(Map config = [:], Closure makeStage) {
     pipeline {
 
         agent any
