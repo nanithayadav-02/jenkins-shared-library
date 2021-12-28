@@ -25,10 +25,3 @@ def call(Map config = [:], Closure makeStage) {
         }
     }
 }
-def makeStage = {
-    return {
-        stage('a') {
-            echo 'Hello World'
-        }
-    }
-}
