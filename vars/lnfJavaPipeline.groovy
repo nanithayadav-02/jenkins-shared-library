@@ -1,4 +1,4 @@
-def call(Map config = [:]) {
+def call(Map config = [:], Closure additionalStage) {
     pipeline {
         environment {
 
@@ -92,7 +92,7 @@ def call(Map config = [:]) {
                     }
                 }
             }
+            additionalStage()
         }
     }
-
 }
