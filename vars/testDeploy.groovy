@@ -1,4 +1,4 @@
-def call(Map config = [:], def makeStage) {
+def call(Map config = [:]) {
     pipeline {
 
         agent any
@@ -20,6 +20,13 @@ def call(Map config = [:], def makeStage) {
                     }
                 }
             }
+        }
+    }
+}
+def makeStage = {
+    return {
+        stage('a') {
+            echo 'Hello World'
         }
     }
 }
