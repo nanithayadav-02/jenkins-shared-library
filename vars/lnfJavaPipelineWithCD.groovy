@@ -5,6 +5,7 @@ def call(Map config = [:], Closure deployApp) {
             REPO_NAME = "${config.repo}"
             AWS_ACCOUNT_ID = "${config.awsAccount}"
             AWS_DEFAULT_REGION = "${config.awsRegion}"
+            shdDeploy = "${config.deploy}"
 
             IMAGE_REPO_NAME = "levernfulcrum/${REPO_NAME}"
             REPOSITORY_URL = "https://${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_DEFAULT_REGION}.amazonaws.com"
@@ -57,7 +58,11 @@ def call(Map config = [:], Closure deployApp) {
             stage('Deploy Application') {
                 steps {
                     script {
-                        deployApp().call()
+                        if(shdDeploy) {
+                            deployApp().call()
+                        } else{
+                            sh 'Not deploying'
+                        }
                     }
                 }
             }
