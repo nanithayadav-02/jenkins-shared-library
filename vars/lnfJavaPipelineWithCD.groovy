@@ -28,6 +28,7 @@ def call(Map config = [:], Closure deployApp) {
                 steps {
                     echo '=== Building LnF Application ==='
                     echo "tag = ${tag}"
+                    echo "shdDeploy? = ${shdDeploy}"
                     sh 'mvn -B -DskipTests clean package'
                 }
             }
