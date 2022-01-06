@@ -1,6 +1,6 @@
 def call(){
     def tokenMap = [:]
-    def buildPropertiesFile = "$WORKSPACE/build.properties"
+    def buildPropertiesFile = "${WORKSPACE}/build.properties"
     if(fileExists(file: buildPropertiesFile)){
         def props = readProperties(file: buildPropertiesFile)
         tokenMap['artifactVersion'] = props.'artifactVersion'
