@@ -1,4 +1,6 @@
 def call(Map config = [:], Closure deployApp) {
+    def buildParms = buildInfo()
+    println buildParms
     pipeline {
         environment {
 
