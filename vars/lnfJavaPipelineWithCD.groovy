@@ -59,7 +59,7 @@ def call(Map config = [:], Closure deployApp) {
             stage('Deploy Application') {
                 steps {
                     script {
-                        if("${env.SHD_DEPLOY}") {
+                        if("${env.SHD_DEPLOY}" == 'true') {
                             sh "echo shdDeploy?! ${env.SHD_DEPLOY}"
                             deployApp().call()
                         }
