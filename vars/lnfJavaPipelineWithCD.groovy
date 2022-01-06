@@ -1,9 +1,7 @@
 def call(Map config = [:], Closure deployApp) {
-    def buildParms = buildInfo()
-    println buildParms
     pipeline {
         environment {
-
+            tag = sh(returnStdout: true, script: "git rev-parse --short=10 HEAD").trim()
             REPO_NAME = "${config.repo}"
             AWS_ACCOUNT_ID = "${config.awsAccount}"
             AWS_DEFAULT_REGION = "${config.awsRegion}"
@@ -28,6 +26,7 @@ def call(Map config = [:], Closure deployApp) {
             stage('Build Application') {
                 steps {
                     echo '=== Building LnF Application ==='
+                    echo "tag = ${tag}"
                     sh 'mvn -B -DskipTests clean package'
                 }
             }

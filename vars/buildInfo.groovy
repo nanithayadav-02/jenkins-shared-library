@@ -1,5 +1,6 @@
 def call(){
     def tokenMap = [:]
+
     def buildPropertiesFile = "${WORKSPACE}/build.properties"
     if(fileExists(file: buildPropertiesFile)){
         def props = readProperties(file: buildPropertiesFile)
