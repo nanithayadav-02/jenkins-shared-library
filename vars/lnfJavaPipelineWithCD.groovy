@@ -1,10 +1,11 @@
 def call(Map config = [:], Closure deployApp) {
     pipeline {
         environment {
-
+            tag = sh(returnStdout: true, script: "git rev-parse --short=10 HEAD").trim()
             REPO_NAME = "${config.repo}"
             AWS_ACCOUNT_ID = "${config.awsAccount}"
             AWS_DEFAULT_REGION = "${config.awsRegion}"
+            SHD_DEPLOY = "${config.deploy}"
 
             IMAGE_REPO_NAME = "levernfulcrum/${REPO_NAME}"
             REPOSITORY_URL = "https://${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_DEFAULT_REGION}.amazonaws.com"
@@ -26,6 +27,8 @@ def call(Map config = [:], Closure deployApp) {
             stage('Build Application') {
                 steps {
                     echo '=== Building LnF Application ==='
+                    echo "tag = ${tag}"
+                    echo "SHD_DEPLOY? = ${SHD_DEPLOY}"
                     sh 'mvn -B -DskipTests clean package'
                 }
             }
@@ -46,7 +49,7 @@ def call(Map config = [:], Closure deployApp) {
                     echo '=== Building LnF Docker Image ==='
                     script {
                         docker.withTool('docker-latest') {
-                            def image1 = docker.build("${IMAGE_REPO_NAME}:${BUILD_NUMBER}", ".")
+                            def image1 = docker.build("${IMAGE_REPO_NAME}:${BUILD_NUMBER}-${tag}", ".")
                             def image2 = docker.build("${IMAGE_REPO_NAME}:latest", ".")
                         }
 
@@ -56,7 +59,9 @@ def call(Map config = [:], Closure deployApp) {
             stage('Deploy Application') {
                 steps {
                     script {
-                        deployApp().call()
+                        if("${env.SHD_DEPLOY}" == 'true') {
+                            deployApp().call()
+                        }
                     }
                 }
             }
@@ -68,16 +73,16 @@ def call(Map config = [:], Closure deployApp) {
                             withCredentials([usernamePassword(credentialsId: 'dockerhub',
                                     usernameVariable: 'USERNAME', passwordVariable: 'PASSWORD')]) {
                                 sh "docker login -u ${USERNAME} -p ${PASSWORD} https://index.docker.io/v1/"
-                                sh "docker push ${IMAGE_REPO_NAME}:${BUILD_NUMBER}"
+                                sh "docker push ${IMAGE_REPO_NAME}:${BUILD_NUMBER}-${tag}"
                                 sh "docker push ${IMAGE_REPO_NAME}:latest"
                             }
                         }
 
                         echo '=== Pushing Container Image to ECR ==='
                         sh "aws ecr get-login-password --region ${AWS_DEFAULT_REGION} | docker login --username AWS --password-stdin ${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_DEFAULT_REGION}.amazonaws.com"
-                        sh "docker tag ${IMAGE_REPO_NAME} ${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_DEFAULT_REGION}.amazonaws.com/${IMAGE_REPO_NAME}:${BUILD_NUMBER}"
+                        sh "docker tag ${IMAGE_REPO_NAME} ${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_DEFAULT_REGION}.amazonaws.com/${IMAGE_REPO_NAME}:${BUILD_NUMBER}-${tag}"
                         sh "docker tag ${IMAGE_REPO_NAME} ${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_DEFAULT_REGION}.amazonaws.com/${IMAGE_REPO_NAME}:latest"
-                        sh "docker push ${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_DEFAULT_REGION}.amazonaws.com/${IMAGE_REPO_NAME}:${BUILD_NUMBER}"
+                        sh "docker push ${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_DEFAULT_REGION}.amazonaws.com/${IMAGE_REPO_NAME}:${BUILD_NUMBER}-${tag}"
 
                     }
                 }
@@ -89,10 +94,10 @@ def call(Map config = [:], Closure deployApp) {
                         echo '=== Delete the local docker images ==='
 
                         docker.withTool('docker-latest') {
-                            sh("docker rmi -f ${IMAGE_REPO_NAME}:${BUILD_NUMBER}")
-                            sh("docker rmi -f ${IMAGE_REPO_NAME}:latest")
-                            sh("docker rmi -f ${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_DEFAULT_REGION}.amazonaws.com/${IMAGE_REPO_NAME}:${BUILD_NUMBER}")
-                            sh("docker rmi -f ${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_DEFAULT_REGION}.amazonaws.com/${IMAGE_REPO_NAME}:latest")
+//                            sh("docker rmi -f ${IMAGE_REPO_NAME}:${BUILD_NUMBER}-${tag} || true")
+//                            sh("docker rmi -f ${IMAGE_REPO_NAME}:latest || true")
+                            sh("docker rmi -f ${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_DEFAULT_REGION}.amazonaws.com/${IMAGE_REPO_NAME}:${BUILD_NUMBER}-${tag} || true")
+                            sh("docker rmi -f ${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_DEFAULT_REGION}.amazonaws.com/${IMAGE_REPO_NAME}:latest || true")
                             sh("docker images")
                         }
 
