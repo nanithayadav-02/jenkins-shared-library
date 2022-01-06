@@ -57,13 +57,10 @@ def call(Map config = [:], Closure deployApp) {
                 }
             }
             stage('Deploy Application') {
+                when { expression { !shdDeploy } }
                 steps {
                     script {
-                        if(shdDeploy) {
-                            deployApp().call()
-                        } else{
-                            sh 'Not deploying'
-                        }
+                       deployApp().call()
                     }
                 }
             }
