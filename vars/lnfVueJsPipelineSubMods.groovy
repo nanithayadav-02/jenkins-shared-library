@@ -49,7 +49,7 @@ def call(Map config = [:]) {
             stage('Install Dependencies') {
                 steps {
                     echo '=== Installing LnF Application Dependencies ==='
-                    sh 'git submodule update --init --recursive'
+//                    sh 'git submodule update --init --recursive'
                     sh 'npm install'
                 }
             }
