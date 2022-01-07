@@ -19,14 +19,9 @@ def call(Map config = [:]) {
         stages {
             stage('Checkout SCM'){
                 steps {
-                    checkout(
-                        [
+                    checkout scm: [
                             $class: 'GitSCM',
-                            branches: [
-                                    [
-                                            name: '*/master'
-                                    ]
-                            ],
+                            branches: scm.branches,
                             doGenerateSubmoduleConfigurations: false,
                             extensions: [
                                     [
@@ -46,7 +41,6 @@ def call(Map config = [:]) {
                                     ]
                             ]
                         ]
-                    )
                 }
 
             }
