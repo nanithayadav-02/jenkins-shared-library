@@ -10,9 +10,9 @@ def call(Map config = [:]) {
             REPOSITORY_URL = "https://${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_DEFAULT_REGION}.amazonaws.com"
         }
         agent any
-        triggers {
-            pollSCM "* * * * *"
-        }
+//        triggers {
+//            pollSCM "* * * * *"
+//        }
         tools {
             nodejs "nodejs17"
         }
