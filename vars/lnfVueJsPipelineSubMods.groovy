@@ -34,12 +34,7 @@ def call(Map config = [:]) {
                                     ]
                             ],
                             submoduleCfg: [],
-                            userRemoteConfigs: [
-                                    [
-                                            credentialsId: 'jenkins-bitbucket-cedar',
-                                            url: 'https://cedar-codes@bitbucket.org/technofacts/global-components.git'
-                                    ]
-                            ]
+                            userRemoteConfigs: scm.userRemoteConfigs
                         ]
                 }
 
