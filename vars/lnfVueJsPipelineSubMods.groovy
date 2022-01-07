@@ -17,6 +17,41 @@ def call(Map config = [:]) {
             nodejs "nodejs17"
         }
         stages {
+            stage('Checkout SCM'){
+                steps {
+                    checkout(
+                        [
+                            $class: 'GitSCM',
+                            branches: [
+                                    [
+                                            name: '*/master'
+                                    ]
+                            ],
+                            doGenerateSubmoduleConfigurations: false,
+                            extensions: [
+                                    [
+                                            $class: 'SubmoduleOption',
+                                            disableSubmodules: false,
+                                            parentCredentials: true,
+                                            recursiveSubmodules: true,
+                                            reference: '',
+                                            trackingSubmodules: false
+                                    ]
+                            ],
+                            submoduleCfg: [],
+                            userRemoteConfigs: [
+                                    [
+                                            credentialsId: 'jenkins-bitbucket-cedar',
+                                            url: 'https://cedar-codes@bitbucket.org/technofacts/lnf-hrm.git'
+                                    ]
+                            ]
+                        ]
+                    )
+                }
+
+            }
+
+
             stage('Install Dependencies') {
                 steps {
                     echo '=== Installing LnF Application Dependencies ==='
