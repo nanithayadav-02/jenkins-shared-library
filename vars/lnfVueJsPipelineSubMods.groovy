@@ -37,7 +37,7 @@ def call(Map config = [:]) {
                             userRemoteConfigs: [
                                     [
                                             credentialsId: 'jenkins-bitbucket-cedar',
-                                            url: 'https://cedar-codes@bitbucket.org/technofacts/lnf-hrm.git'
+                                            url: 'https://cedar-codes@bitbucket.org/technofacts/global-components.git'
                                     ]
                             ]
                         ]
@@ -72,8 +72,8 @@ def call(Map config = [:]) {
                     echo '=== Building LnF Docker Image ==='
                     script {
                         docker.withTool('docker-latest') {
-                            def image1 = docker.build("${IMAGE_REPO_NAME}:${BUILD_NUMBER}-${tag}", ".")
-                            def image2 = docker.build("${IMAGE_REPO_NAME}:latest", ".")
+                            docker.build("${IMAGE_REPO_NAME}:${BUILD_NUMBER}-${tag}", ".")
+                            docker.build("${IMAGE_REPO_NAME}:latest", ".")
                         }
 
                     }
