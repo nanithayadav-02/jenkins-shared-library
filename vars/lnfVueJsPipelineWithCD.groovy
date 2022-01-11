@@ -32,15 +32,6 @@ def call(Map config = [:], Closure deployApp) {
                     sh 'npm run build'
                 }
             }
-            stage('Deploy Application') {
-                steps {
-                    script {
-                        if("${env.SHD_DEPLOY}" == 'true') {
-                            deployApp().call()
-                        }
-                    }
-                }
-            }
             stage('Package Application') {
                 steps {
                     echo '=== Building LnF Docker Image ==='
@@ -72,6 +63,15 @@ def call(Map config = [:], Closure deployApp) {
                         sh "docker tag ${IMAGE_REPO_NAME} ${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_DEFAULT_REGION}.amazonaws.com/${IMAGE_REPO_NAME}:latest"
                         sh "docker push ${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_DEFAULT_REGION}.amazonaws.com/${IMAGE_REPO_NAME}:${BUILD_NUMBER}-${tag}"
 
+                    }
+                }
+            }
+            stage('Deploy Application') {
+                steps {
+                    script {
+                        if("${env.SHD_DEPLOY}" == 'true') {
+                            deployApp().call()
+                        }
                     }
                 }
             }
