@@ -31,6 +31,10 @@ def call(Map config = [:], Closure deployApp) {
                 steps {
                     echo '=== Building LnF Application ==='
                     echo "SHD_DEPLOY? = ${SHD_DEPLOY}"
+                    echo "${WORKSPACE}"
+                    echo "$WORKSPACE"
+                    echo "env.WORKSPACE"
+                    echo "${env.WORKSPACE}"
                     sh 'npm run build'
                 }
             }
