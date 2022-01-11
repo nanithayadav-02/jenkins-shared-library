@@ -6,6 +6,8 @@ def call(Map config = [:], Closure deployApp) {
             AWS_ACCOUNT_ID = "${config.awsAccount}"
             AWS_DEFAULT_REGION = "${config.awsRegion}"
             SHD_DEPLOY = "${config.deploy}"
+            WORKSPACE = "${WORKSPACE}"
+            WORKSPACE2 = "$WORKSPACE"
 
             IMAGE_REPO_NAME = "levernfulcrum/${REPO_NAME}"
             REPOSITORY_URL = "https://${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_DEFAULT_REGION}.amazonaws.com"
