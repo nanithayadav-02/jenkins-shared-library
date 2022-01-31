@@ -48,6 +48,20 @@ def call(Map config = [:], Closure deployApp) {
                 steps {
                     script {
                         def server = Artifactory.server 'lnf-arti'
+                        def buildInfo = Artifactory.newBuildInfo()
+                        buildInfo.env.capture = true
+                        def rtMaven = Artifactory.newMavenBuild()
+                        rtMaven.tool = 'default_mvn' // Tool name from Jenkins configuration
+                        rtMaven.opts = "-Denv=dev"
+                        rtMaven.deployer releaseRepo:'libs-release-local', snapshotRepo:'libs-snapshot-local', server: server
+                        rtMaven.resolver releaseRepo:'libs-release', snapshotRepo:'libs-snapshot', server: server
+
+                        rtMaven.run pom: 'pom.xml', goals: 'clean install', buildInfo: buildInfo
+
+                        buildInfo.retention maxBuilds: 10, maxDays: 7, deleteBuildArtifacts: true
+                        // Publish build info.
+                        server.publishBuildInfo buildInfo
+
                         def uploadSpec = """{
                             "files": [{
                                "pattern": "target/*.jar",
@@ -57,6 +71,20 @@ def call(Map config = [:], Closure deployApp) {
                         server.upload(uploadSpec)
                     }
                 }
+            }
+            stage ('Test') {
+                rtMaven.run pom: "${WORKSPACE}/${REPO_NAME}/pom.xml", goals: 'clean test'
+            }
+
+            stage ('Install') {
+                rtMaven.run pom: "${WORKSPACE}/${REPO_NAME}/pom.xml", goals: 'install', buildInfo: buildInfo
+            }
+
+            stage ('Deploy') {
+                rtMaven.deployer.deployArtifacts buildInfo
+            }
+            stage ('Publish build info') {
+                server.publishBuildInfo buildInfo
             }
             stage('Package Application') {
                 steps {
