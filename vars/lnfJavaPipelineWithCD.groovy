@@ -62,7 +62,7 @@ def call(Map config = [:], Closure deployApp) {
 
                         rtMaven.deployer.deployArtifacts buildInfo
                         // Publish build info.
-                        server.publishBuildInfo buildInfo
+                        // server.publishBuildInfo buildInfo
                     }
                 }
             }
