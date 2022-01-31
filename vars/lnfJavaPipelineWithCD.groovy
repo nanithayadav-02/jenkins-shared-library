@@ -51,7 +51,7 @@ def call(Map config = [:], Closure deployApp) {
                         def uploadSpec = """{
                             "files": [{
                                "pattern": "target/*.jar",
-                               "target": "maven-libs-snapshot/"
+                               "target": "maven-libs-snapshot-local/"
                             }]
                             }"""
                         server.upload(uploadSpec)
