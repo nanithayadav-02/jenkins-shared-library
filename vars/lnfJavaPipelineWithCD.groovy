@@ -56,13 +56,23 @@ def call(Map config = [:], Closure deployApp) {
                         rtMaven.deployer releaseRepo:'maven-libs-release-local', snapshotRepo:'maven-libs-snapshot-local', server: server
                         rtMaven.resolver releaseRepo:'maven-libs-release', snapshotRepo:'maven-libs-snapshot', server: server
 
-                        rtMaven.run pom: 'pom.xml', goals: 'clean package', buildInfo: buildInfo
+                        rtMaven.run pom: 'pom.xml', goals: 'clean install', buildInfo: buildInfo
 
                         buildInfo.retention maxBuilds: 10, maxDays: 7, deleteBuildArtifacts: true
-
-                        rtMaven.deployer.deployArtifacts buildInfo
                         // Publish build info.
-                        // server.publishBuildInfo buildInfo
+//                        server.publishBuildInfo buildInfo
+
+//                        def uploadSpec = """{
+//                            "files": [{
+//                               "pattern": "target/*.jar",
+//                               "target": "maven-libs-snapshot-local/com/technofacts/lnf/${REPO_NAME}/1.0.0-SNAPSHOT/"
+//                            }]
+//                            }"""
+//                        server.upload(uploadSpec)
+//                        rtMaven.run pom: "${WORKSPACE}/${REPO_NAME}/pom.xml", goals: 'clean test'
+//                        rtMaven.run pom: "${WORKSPACE}/${REPO_NAME}/pom.xml", goals: 'install', buildInfo: buildInfo
+                        rtMaven.deployer.deployArtifacts buildInfo
+//                        server.publishBuildInfo buildInfo
                     }
                 }
             }
