@@ -56,7 +56,7 @@ def call(Map config = [:], Closure deployApp) {
                         rtMaven.deployer releaseRepo:'maven-libs-release-local', snapshotRepo:'maven-libs-snapshot-local', server: server
                         rtMaven.resolver releaseRepo:'maven-libs-release', snapshotRepo:'maven-libs-snapshot', server: server
 
-                        rtMaven.run pom: 'pom.xml', goals: 'clean install', buildInfo: buildInfo
+                        rtMaven.run pom: 'pom.xml', goals: 'clean package', buildInfo: buildInfo
 
                         buildInfo.retention maxBuilds: 10, maxDays: 7, deleteBuildArtifacts: true
 
