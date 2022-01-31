@@ -44,6 +44,20 @@ def call(Map config = [:], Closure deployApp) {
                     }
                 }
             }
+            stage('Upload artefacts') {
+                steps {
+                    script {
+                        def server = Artifactory.server 'lnf-arti'
+                        def uploadSpec = """{
+                            "files": [{
+                               "pattern": "target/*.jar",
+                               "target": "maven-libs-snapshot/"
+                            }]
+                            }"""
+                        server.upload(uploadSpec)
+                    }
+                }
+            }
             stage('Package Application') {
                 steps {
                     echo '=== Building LnF Docker Image ==='
