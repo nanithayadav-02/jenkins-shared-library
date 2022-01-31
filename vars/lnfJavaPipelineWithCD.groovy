@@ -53,8 +53,8 @@ def call(Map config = [:], Closure deployApp) {
                         def rtMaven = Artifactory.newMavenBuild()
                         rtMaven.tool = 'default_mvn' // Tool name from Jenkins configuration
                         rtMaven.opts = "-Denv=dev"
-                        rtMaven.deployer releaseRepo:'libs-release-local', snapshotRepo:'libs-snapshot-local', server: server
-                        rtMaven.resolver releaseRepo:'libs-release', snapshotRepo:'libs-snapshot', server: server
+                        rtMaven.deployer releaseRepo:'maven-libs-release-local', snapshotRepo:'maven-libs-snapshot-local', server: server
+                        rtMaven.resolver releaseRepo:'maven-libs-release', snapshotRepo:'maven-libs-snapshot', server: server
 
                         rtMaven.run pom: 'pom.xml', goals: 'clean install', buildInfo: buildInfo
 
