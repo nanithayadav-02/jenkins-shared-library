@@ -60,7 +60,7 @@ def call(Map config = [:], Closure deployApp) {
 
                         buildInfo.retention maxBuilds: 10, maxDays: 7, deleteBuildArtifacts: true
                         // Publish build info.
-                        server.publishBuildInfo buildInfo
+//                        server.publishBuildInfo buildInfo
 
 //                        def uploadSpec = """{
 //                            "files": [{
@@ -69,10 +69,10 @@ def call(Map config = [:], Closure deployApp) {
 //                            }]
 //                            }"""
 //                        server.upload(uploadSpec)
-                        rtMaven.run pom: "${WORKSPACE}/${REPO_NAME}/pom.xml", goals: 'clean test'
-                        rtMaven.run pom: "${WORKSPACE}/${REPO_NAME}/pom.xml", goals: 'install', buildInfo: buildInfo
+//                        rtMaven.run pom: "${WORKSPACE}/${REPO_NAME}/pom.xml", goals: 'clean test'
+//                        rtMaven.run pom: "${WORKSPACE}/${REPO_NAME}/pom.xml", goals: 'install', buildInfo: buildInfo
                         rtMaven.deployer.deployArtifacts buildInfo
-                        server.publishBuildInfo buildInfo
+//                        server.publishBuildInfo buildInfo
                     }
                 }
             }
