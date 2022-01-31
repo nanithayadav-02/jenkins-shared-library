@@ -72,7 +72,7 @@ def call(Map config = [:], Closure deployApp) {
 //                        rtMaven.run pom: "${WORKSPACE}/${REPO_NAME}/pom.xml", goals: 'clean test'
 //                        rtMaven.run pom: "${WORKSPACE}/${REPO_NAME}/pom.xml", goals: 'install', buildInfo: buildInfo
                         rtMaven.deployer.deployArtifacts buildInfo
-//                        server.publishBuildInfo buildInfo
+                        server.publishBuildInfo buildInfo
                     }
                 }
             }
