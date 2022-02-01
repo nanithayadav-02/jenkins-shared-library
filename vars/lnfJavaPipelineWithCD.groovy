@@ -41,7 +41,6 @@ def call(Map config = [:], Closure deployApp) {
                         rtMaven.resolver releaseRepo:'maven-libs-release', snapshotRepo:'maven-libs-snapshot', server: server
 
                         rtMaven.run pom: 'pom.xml', goals: 'clean install', buildInfo: buildInfo
-                        sh "Pub to Arti? ${env.PUB_TO_ARTI}"
                         if("${env.PUB_TO_ARTI}" == 'true') {
                             rtMaven.deployer.deployArtifacts buildInfo
                         } else {
