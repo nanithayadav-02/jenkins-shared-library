@@ -3,7 +3,6 @@ def call(Map config = [:], Closure deployApp) {
 
         options {
             buildDiscarder(logRotator(numToKeepStr: '5'))
-            skipDefaultCheckout(true)
         }
         environment {
             tag = sh(returnStdout: true, script: "git rev-parse --short=10 HEAD").trim()
@@ -31,8 +30,6 @@ def call(Map config = [:], Closure deployApp) {
         stages {
             stage('Build, Test and Upload Artefacts') {
                 steps {
-                    // Clean before build
-                    cleanWs()
                     script {
                         def server = Artifactory.server 'lnf-arti'
                         def buildInfo = Artifactory.newBuildInfo()
