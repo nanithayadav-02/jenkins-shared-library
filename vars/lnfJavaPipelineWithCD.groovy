@@ -62,7 +62,6 @@ def call(Map config = [:], Closure deployApp) {
 
                         rtMaven.run pom: 'pom.xml', goals: 'clean install', buildInfo: buildInfo
 
-                        buildInfo.retention maxBuilds: 10, maxDays: 7, deleteBuildArtifacts: true
                         rtMaven.deployer.deployArtifacts buildInfo
                         server.publishBuildInfo buildInfo
                     }
