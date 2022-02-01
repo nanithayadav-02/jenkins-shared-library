@@ -1,5 +1,9 @@
 def call(Map config = [:], Closure deployApp) {
     pipeline {
+
+        options {
+            buildDiscarder(logRotator(numToKeepStr: '5'))
+        }
         environment {
             tag = sh(returnStdout: true, script: "git rev-parse --short=10 HEAD").trim()
             REPO_NAME = "${config.repo}"
@@ -44,7 +48,7 @@ def call(Map config = [:], Closure deployApp) {
                     }
                 }
             }
-            stage('Upload artefacts') {
+            stage('Upload Artefacts') {
                 steps {
                     script {
                         def server = Artifactory.server 'lnf-arti'
@@ -59,20 +63,8 @@ def call(Map config = [:], Closure deployApp) {
                         rtMaven.run pom: 'pom.xml', goals: 'clean install', buildInfo: buildInfo
 
                         buildInfo.retention maxBuilds: 10, maxDays: 7, deleteBuildArtifacts: true
-                        // Publish build info.
-//                        server.publishBuildInfo buildInfo
-
-//                        def uploadSpec = """{
-//                            "files": [{
-//                               "pattern": "target/*.jar",
-//                               "target": "maven-libs-snapshot-local/com/technofacts/lnf/${REPO_NAME}/1.0.0-SNAPSHOT/"
-//                            }]
-//                            }"""
-//                        server.upload(uploadSpec)
-//                        rtMaven.run pom: "${WORKSPACE}/${REPO_NAME}/pom.xml", goals: 'clean test'
-//                        rtMaven.run pom: "${WORKSPACE}/${REPO_NAME}/pom.xml", goals: 'install', buildInfo: buildInfo
                         rtMaven.deployer.deployArtifacts buildInfo
-//                        server.publishBuildInfo buildInfo
+                        server.publishBuildInfo buildInfo
                     }
                 }
             }
@@ -130,7 +122,7 @@ def call(Map config = [:], Closure deployApp) {
 //                            sh("docker rmi -f ${IMAGE_REPO_NAME}:latest || true")
                             sh("docker rmi -f ${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_DEFAULT_REGION}.amazonaws.com/${IMAGE_REPO_NAME}:${BUILD_NUMBER}-${tag} || true")
                             sh("docker rmi -f ${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_DEFAULT_REGION}.amazonaws.com/${IMAGE_REPO_NAME}:latest || true")
-                            sh("docker images")
+                            sh("docker system prune -f")
                         }
 
                     }
