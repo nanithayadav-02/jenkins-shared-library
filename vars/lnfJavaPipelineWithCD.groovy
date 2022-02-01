@@ -39,9 +39,11 @@ def call(Map config = [:], Closure deployApp) {
                         rtMaven.opts = "-Denv=dev"
                         rtMaven.deployer releaseRepo:'maven-libs-release-local', snapshotRepo:'maven-libs-snapshot-local', server: server
                         rtMaven.resolver releaseRepo:'maven-libs-release', snapshotRepo:'maven-libs-snapshot', server: server
+                        rtMaven.deployer.deployArtifacts = false
 
                         rtMaven.run pom: 'pom.xml', goals: 'clean install', buildInfo: buildInfo
                         if("${env.PUB_TO_ARTI}" == 'true') {
+                            rtMaven.deployer.deployArtifacts = true
                             rtMaven.deployer.deployArtifacts buildInfo
                         } else {
                             sh "echo 'NOT publishing artefacts to Artifactory!'"
