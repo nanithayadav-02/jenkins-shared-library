@@ -9,8 +9,8 @@ def call(Map config = [:], Closure deployApp) {
             REPO_NAME = "${config.repo}"
             AWS_ACCOUNT_ID = "${config.awsAccount}"
             AWS_DEFAULT_REGION = "${config.awsRegion}"
-            SHD_DEPLOY = "${config.deploy}"
-            PUB_TO_ARTI = "${config.publishToArti}"
+            SHD_DEPLOY = "${config.deploy}" ?: 'false'
+            PUB_TO_ARTI = "${config.publishToArti}" ?: 'false'
 
             IMAGE_REPO_NAME = "levernfulcrum/${REPO_NAME}"
             REPOSITORY_URL = "https://${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_DEFAULT_REGION}.amazonaws.com"
