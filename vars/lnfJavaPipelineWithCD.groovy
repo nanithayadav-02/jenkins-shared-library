@@ -10,6 +10,7 @@ def call(Map config = [:], Closure deployApp) {
             AWS_ACCOUNT_ID = "${config.awsAccount}"
             AWS_DEFAULT_REGION = "${config.awsRegion}"
             SHD_DEPLOY = "${config.deploy}"
+            PUB_TO_ARTI = "${config.publishToArti}"
 
             IMAGE_REPO_NAME = "levernfulcrum/${REPO_NAME}"
             REPOSITORY_URL = "https://${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_DEFAULT_REGION}.amazonaws.com"
@@ -40,8 +41,11 @@ def call(Map config = [:], Closure deployApp) {
                         rtMaven.resolver releaseRepo:'maven-libs-release', snapshotRepo:'maven-libs-snapshot', server: server
 
                         rtMaven.run pom: 'pom.xml', goals: 'clean install', buildInfo: buildInfo
-
-                        rtMaven.deployer.deployArtifacts buildInfo
+                        if("${env.PUB_TO_ARTI}" == 'true') {
+                            rtMaven.deployer.deployArtifacts buildInfo
+                        } else {
+                            sh "echo NOT publishing artefacts to Artifactory!"
+                        }
                         server.publishBuildInfo buildInfo
                     }
                 }
