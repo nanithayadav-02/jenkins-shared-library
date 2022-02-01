@@ -27,28 +27,7 @@ def call(Map config = [:], Closure deployApp) {
         }
 
         stages {
-
-            stage('Build Application') {
-                steps {
-                    echo '=== Building LnF Application ==='
-                    echo "tag = ${tag}"
-                    echo "SHD_DEPLOY? = ${SHD_DEPLOY}"
-                    sh 'mvn -B -DskipTests clean package'
-                }
-            }
-
-            stage('Test Application') {
-                steps {
-                    echo '=== Testing LnF Application ==='
-                    sh 'mvn test'
-                }
-                post {
-                    always {
-                        junit 'target/surefire-reports/*.xml'
-                    }
-                }
-            }
-            stage('Upload Artefacts') {
+            stage('Build, Test and Upload Artefacts') {
                 steps {
                     script {
                         def server = Artifactory.server 'lnf-arti'
