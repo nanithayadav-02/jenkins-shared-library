@@ -3,6 +3,7 @@ def call(Map config = [:], Closure deployApp) {
 
         options {
             buildDiscarder(logRotator(numToKeepStr: '5'))
+            skipDefaultCheckout(true)
         }
         environment {
             tag = sh(returnStdout: true, script: "git rev-parse --short=10 HEAD").trim()
@@ -115,16 +116,16 @@ def call(Map config = [:], Closure deployApp) {
                 }
             }
         }
-        post {
-            // Clean after build
-            always {
-                cleanWs(cleanWhenNotBuilt: false,
-                        deleteDirs: true,
-                        disableDeferredWipeout: true,
-                        notFailBuild: true,
-                        patterns: [[pattern: '.gitignore', type: 'INCLUDE'],
-                                   [pattern: '.propsfile', type: 'EXCLUDE']])
-            }
-        }
+//        post {
+//            // Clean after build
+//            always {
+//                cleanWs(cleanWhenNotBuilt: false,
+//                        deleteDirs: true,
+//                        disableDeferredWipeout: true,
+//                        notFailBuild: true,
+//                        patterns: [[pattern: '.gitignore', type: 'INCLUDE'],
+//                                   [pattern: '.propsfile', type: 'EXCLUDE']])
+//            }
+//        }
     }
 }
