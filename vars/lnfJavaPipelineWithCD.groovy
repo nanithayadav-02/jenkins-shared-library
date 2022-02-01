@@ -1,11 +1,16 @@
 def call(Map config = [:], Closure deployApp) {
     pipeline {
+
+        options {
+            buildDiscarder(logRotator(numToKeepStr: '5'))
+        }
         environment {
             tag = sh(returnStdout: true, script: "git rev-parse --short=10 HEAD").trim()
             REPO_NAME = "${config.repo}"
             AWS_ACCOUNT_ID = "${config.awsAccount}"
             AWS_DEFAULT_REGION = "${config.awsRegion}"
             SHD_DEPLOY = "${config.deploy}"
+            PUB_TO_ARTI = "${config.publishToArti}"
 
             IMAGE_REPO_NAME = "levernfulcrum/${REPO_NAME}"
             REPOSITORY_URL = "https://${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_DEFAULT_REGION}.amazonaws.com"
@@ -23,24 +28,27 @@ def call(Map config = [:], Closure deployApp) {
         }
 
         stages {
-
-            stage('Build Application') {
+            stage('Build, Test and Upload Artefacts') {
                 steps {
-                    echo '=== Building LnF Application ==='
-                    echo "tag = ${tag}"
-                    echo "SHD_DEPLOY? = ${SHD_DEPLOY}"
-                    sh 'mvn -B -DskipTests clean package'
-                }
-            }
+                    script {
+                        def server = Artifactory.server 'lnf-arti'
+                        def buildInfo = Artifactory.newBuildInfo()
+                        buildInfo.env.capture = true
+                        def rtMaven = Artifactory.newMavenBuild()
+                        rtMaven.tool = 'default_mvn' // Tool name from Jenkins configuration
+                        rtMaven.opts = "-Denv=dev"
+                        rtMaven.deployer releaseRepo:'maven-libs-release-local', snapshotRepo:'maven-libs-snapshot-local', server: server
+                        rtMaven.resolver releaseRepo:'maven-libs-release', snapshotRepo:'maven-libs-snapshot', server: server
+                        rtMaven.deployer.deployArtifacts = false
 
-            stage('Test Application') {
-                steps {
-                    echo '=== Testing LnF Application ==='
-                    sh 'mvn test'
-                }
-                post {
-                    always {
-                        junit 'target/surefire-reports/*.xml'
+                        rtMaven.run pom: 'pom.xml', goals: 'clean install', buildInfo: buildInfo
+                        if("${env.PUB_TO_ARTI}" == 'true') {
+                            rtMaven.deployer.deployArtifacts = true
+                            rtMaven.deployer.deployArtifacts buildInfo
+                        } else {
+                            sh "echo 'NOT publishing artefacts to Artifactory!'"
+                        }
+                        server.publishBuildInfo buildInfo
                     }
                 }
             }
@@ -98,7 +106,7 @@ def call(Map config = [:], Closure deployApp) {
 //                            sh("docker rmi -f ${IMAGE_REPO_NAME}:latest || true")
                             sh("docker rmi -f ${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_DEFAULT_REGION}.amazonaws.com/${IMAGE_REPO_NAME}:${BUILD_NUMBER}-${tag} || true")
                             sh("docker rmi -f ${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_DEFAULT_REGION}.amazonaws.com/${IMAGE_REPO_NAME}:latest || true")
-                            sh("docker images")
+                            sh("docker system prune -f")
                         }
 
                     }
