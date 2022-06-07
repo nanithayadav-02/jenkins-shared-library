@@ -104,8 +104,8 @@ def call(Map config = [:], Closure deployApp) {
                         docker.withTool('docker-latest') {
 //                            sh("docker rmi -f ${IMAGE_REPO_NAME}:${BUILD_NUMBER}-${tag} || true")
 //                            sh("docker rmi -f ${IMAGE_REPO_NAME}:latest || true")
-                            sh("docker rmi -f ${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_DEFAULT_REGION}.amazonaws.com/${IMAGE_REPO_NAME}:${BUILD_NUMBER}-${tag} || true")
-                            sh("docker rmi -f ${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_DEFAULT_REGION}.amazonaws.com/${IMAGE_REPO_NAME}:latest || true")
+                         //   sh("docker rmi -f ${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_DEFAULT_REGION}.amazonaws.com/${IMAGE_REPO_NAME}:${BUILD_NUMBER}-${tag} || true")
+                         //   sh("docker rmi -f ${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_DEFAULT_REGION}.amazonaws.com/${IMAGE_REPO_NAME}:latest || true")
                             sh("docker system prune -f")
                         }
 
