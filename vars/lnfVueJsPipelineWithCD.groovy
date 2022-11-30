@@ -41,7 +41,7 @@ def call(Map config = [:], Closure deployApp) {
                     script {
                         docker.withTool('docker-latest') {
                             sh "docker build -t ${IMAGE_REPO_NAME}:latest . --network host"
-                            sh "docker build -t ${IMAGE_REPO_NAME}:${BUILD_NUMBER}-${tag} .")
+                            sh "docker build -t ${IMAGE_REPO_NAME}:${BUILD_NUMBER}-${tag} ."
                         }
 
                     }
