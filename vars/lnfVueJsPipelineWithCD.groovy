@@ -40,8 +40,8 @@ def call(Map config = [:], Closure deployApp) {
                     echo '=== Building LnF Docker Image ==='
                     script {
                         docker.withTool('docker-latest') {
-                            docker.build("${IMAGE_REPO_NAME}:${BUILD_NUMBER}-${tag}", ".")
-                            docker.build("${IMAGE_REPO_NAME}:latest", ".")
+                            docker.build("${IMAGE_REPO_NAME}:${BUILD_NUMBER}-${tag}", ".", "--network host")
+                            docker.build("${IMAGE_REPO_NAME}:latest", ".", "--network host")
                         }
 
                     }
