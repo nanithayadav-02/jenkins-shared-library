@@ -42,8 +42,8 @@ def call(Map config = [:]) {
                     echo '=== Building LnF Docker Image ==='
                     script {
                         docker.withTool('docker-latest') {
-                            def image1 = docker.build("${IMAGE_REPO_NAME}:${BUILD_NUMBER}-${tag}", ".")
-                            def image2 = docker.build("${IMAGE_REPO_NAME}:latest", ".")
+                            def image1 = docker.build("${IMAGE_REPO_NAME}:${BUILD_NUMBER}-${tag}", ".", "--network host")
+                            def image2 = docker.build("${IMAGE_REPO_NAME}:latest", ".", "--network host")
                         }
 
                     }
