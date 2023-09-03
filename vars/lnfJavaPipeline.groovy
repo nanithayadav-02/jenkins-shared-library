@@ -18,7 +18,7 @@ def call(Map config = [:]) {
 
         tools {
             maven 'default_mvn'
-            jdk 'openjdk11'
+            jdk 'openjdk'
         }
 
         stages {
