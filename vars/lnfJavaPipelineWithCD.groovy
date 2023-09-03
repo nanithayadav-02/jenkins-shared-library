@@ -24,7 +24,7 @@ def call(Map config = [:], Closure deployApp) {
 
         tools {
             maven 'default_mvn'
-            jdk 'openjdk11'
+            jdk 'openjdk'
         }
 
         stages {
